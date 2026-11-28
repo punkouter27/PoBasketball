@@ -74,7 +74,7 @@ def main() -> None:
         data.qpos[root_q + 3 : root_q + 7] = [1.0, 0.0, 0.0, 0.0]
         data.qpos[index.qadr] += rng.normal(0.0, 0.03, obs_spec.N_JOINTS)
         if level == "l3_approach":
-            distance = rng.uniform(1.5, 5.0)
+            distance = rng.uniform(1.0, 5.0)
             angle = rng.uniform(-1.75, 1.75)
             waypoint = np.array([distance * np.cos(angle), distance * np.sin(angle)])
             data.qpos[ball_q : ball_q + 3] = [waypoint[0], waypoint[1], 0.1205]

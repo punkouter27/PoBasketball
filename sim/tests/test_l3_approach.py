@@ -49,3 +49,34 @@ def test_approach_level_targets_ball_and_stops_without_pickup_objective():
     assert level.episode_success().tolist() == [False, True]
     assert level.terminated().tolist() == [False, True]
     assert level.pass_fraction == 0.8
+
+
+def test_approach_curriculum_widens_with_success_and_uses_full_range_in_eval():
+    level = make("l3_approach")
+    level.attach(ApproachEnv())
+    level.train_steps = 0.0
+
+    assert level._max_spawn_distance().item() == 1.5
+    level.success_ema.fill_(0.35)
+    assert level._max_spawn_distance().item() == 3.25
+    level.success_ema.fill_(0.6)
+    assert level._max_spawn_distance().item() == 5.0
+
+    level.success_ema.zero_()
+    level.train_steps = float("inf")
+    assert level._max_spawn_distance().item() == 5.0
+
+    level.train_steps = 0.0
+    level.success_ema.fill_(0.165)
+    assert torch.isclose(level._max_spawn_distance(), torch.tensor(1.955))
+
+
+def test_approach_curriculum_ema_tracks_completed_episodes():
+    level = make("l3_approach")
+    level.attach(ApproachEnv())
+    level._has_episode[:] = True
+    level.done_ok[:] = torch.tensor([True, False])
+
+    level._update_success_ema(torch.arange(2))
+
+    assert torch.isclose(level.success_ema, torch.tensor(0.025))
