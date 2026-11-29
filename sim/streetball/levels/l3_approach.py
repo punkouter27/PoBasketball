@@ -1,7 +1,9 @@
 """L3 approach: walk toward a stationary ball and stop within 0.5 m of its centre.
 
 This level rewards locomotion and stopping only. It has no ball-control, grasp, or lift
-objective, so the policy is not trained to dribble or pick the ball up.
+objective, so the policy is not trained to dribble or pick the ball up. Training starts
+with balls 1-1.5 m away and widens the range as the recent success rate improves; evaluation
+uses the full 1-5 m range.
 """
 
 from __future__ import annotations
@@ -23,6 +25,11 @@ class L3Approach(Level):
     stop_hold_s = 0.5
     pass_fraction = 0.8
     lost_radius = 8.0
+    min_spawn_distance = 1.0
+    initial_max_spawn_distance = 1.5
+    max_spawn_distance = 5.0
+    curriculum_start_success = 0.1
+    curriculum_full_success = 0.6
 
     def setup(self) -> None:
         self._last_action = torch.zeros(self.N, self.env.N_ACT, device=self.dev)
@@ -30,16 +37,36 @@ class L3Approach(Level):
         self.prev_dist = torch.zeros(self.N, device=self.dev)
         self.settle_t = torch.zeros(self.N, device=self.dev)
         self.done_ok = torch.zeros(self.N, dtype=torch.bool, device=self.dev)
+        self._has_episode = torch.zeros(self.N, dtype=torch.bool, device=self.dev)
+        self.success_ema = torch.zeros((), device=self.dev)
+
+    def _max_spawn_distance(self) -> torch.Tensor:
+        if self.train_steps == float("inf"):
+            return torch.full((), self.max_spawn_distance, device=self.dev)
+        progress = (
+            (self.success_ema - self.curriculum_start_success)
+            / (self.curriculum_full_success - self.curriculum_start_success)
+        ).clamp(0.0, 1.0)
+        return self.initial_max_spawn_distance + (self.max_spawn_distance - self.initial_max_spawn_distance) * progress
+
+    def _update_success_ema(self, ids: torch.Tensor) -> None:
+        completed = self._has_episode[ids].float()
+        success_rate = (self.done_ok[ids].float() * completed).sum() / completed.sum().clamp_min(1.0)
+        updated = torch.lerp(self.success_ema, success_rate, 0.05)
+        self.success_ema.copy_(torch.where(completed.sum() > 0, updated, self.success_ema))
+        self._has_episode[ids] = True
 
     def on_reset(self, ids: torch.Tensor) -> None:
         env = self.env
         k = ids.numel()
+        self._update_success_ema(ids)
         xy = torch.stack([env.rand(k, lo=-7.0, hi=7.0), env.rand(k, lo=-1.5, hi=1.5)], -1)
         yaw = env.rand(k, lo=-3.1416, hi=3.1416)
         env.set_root_pose(ids, xy, yaw)
         env.qpos[ids[:, None], env.qadr[None, :]] += env.randn(k, env.N_ACT) * 0.03
 
-        dist = env.rand(k, lo=1.5, hi=5.0)
+        max_dist = self._max_spawn_distance()
+        dist = self.min_spawn_distance + env.rand(k) * (max_dist - self.min_spawn_distance)
         rel = torch.where(
             env.rand(k) < 0.8,
             env.rand(k, lo=-1.75, hi=1.75),
@@ -97,13 +124,17 @@ class L3Approach(Level):
         newly_ok = (self.settle_t >= self.stop_hold_s) & ~self.done_ok
         self.done_ok |= newly_ok
         r_stop = torch.exp(-((speed / self.stop_speed) ** 2))
-        stop_zone = (dist <= self.reach_radius + 0.5).float()
+        stop_zone = (dist <= self.reach_radius + 0.75).float()
+        r_near = torch.exp(-((dist / 0.75) ** 2))
+        settle_fraction = (self.settle_t / self.stop_hold_s).clamp(max=1.0)
         r = (
             1.5 * r_speed
             + 0.3 * dir_heading[:, 0].clamp(min=0.0)
-            + 3.0 * progress
-            + stop_zone * r_stop
-            + 25.0 * newly_ok.float()
+            + 4.0 * progress
+            + 1.5 * r_near
+            + 2.0 * stop_zone * r_stop
+            + 0.75 * settle_fraction
+            + 75.0 * newly_ok.float()
             + 0.8 * self.r_torso_upright()
             + 0.3 * self.r_height(width=0.1)
             + 0.15 * self.r_heel_toe_stride()
@@ -117,6 +148,7 @@ class L3Approach(Level):
             "speed_toward": speed_toward,
             "settle_time": self.settle_t,
             "success": self.done_ok.float(),
+            "curriculum_max_distance": self._max_spawn_distance().expand(self.N),
         }
         self.track_action()
         return r
@@ -141,4 +173,6 @@ class L3Approach(Level):
             "m/speed_toward": m.get("speed_toward", z),
             "m/settle_time": m.get("settle_time", z),
             "m/success": self.done_ok.float(),
+            "m/curriculum_success_ema": self.success_ema.expand(self.N),
+            "m/curriculum_max_distance": m.get("curriculum_max_distance", z),
         }
