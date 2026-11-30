@@ -2,7 +2,7 @@
 
 This level rewards locomotion and stopping only. It has no ball-control, grasp, or lift
 objective, so the policy is not trained to dribble or pick the ball up. Training starts
-with balls 1-1.5 m away and widens the range as the recent success rate improves; evaluation
+with balls 0.8-1.2 m away and widens the range as the recent success rate improves; evaluation
 uses the full 1-5 m range.
 """
 
@@ -25,8 +25,8 @@ class L3Approach(Level):
     stop_hold_s = 0.5
     pass_fraction = 0.8
     lost_radius = 8.0
-    min_spawn_distance = 1.0
-    initial_max_spawn_distance = 1.5
+    min_spawn_distance = 0.8
+    initial_max_spawn_distance = 1.2
     max_spawn_distance = 5.0
     curriculum_start_success = 0.1
     curriculum_full_success = 0.6

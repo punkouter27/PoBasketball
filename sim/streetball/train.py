@@ -28,6 +28,7 @@ from streetball import mirror
 from streetball.env_base import EnvConfig, RandomizationConfig, StreetballEnv
 from streetball.levels import make
 from streetball.ppo import PPO, PPOConfig
+from streetball import role_obs
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUNS = ROOT / "runs"
@@ -161,6 +162,22 @@ def main():
     out = RUNS / run
     out.mkdir(parents=True, exist_ok=True)
 
+    unite_contract = role_obs.load_contract()
+    unite_hashes = unite_contract["hashes"]
+    unite_interface_sha = unite_hashes["interface_sha256"]
+    envelope_path = role_obs.UNITE / "training-envelope.json"
+    envelope_sha = hashlib.sha256(envelope_path.read_bytes()).hexdigest()
+    print(
+        f"UNITE creature=streetball_humanoid contract={unite_contract['contract_version']} "
+        f"interface_sha256={unite_interface_sha}",
+        flush=True,
+    )
+    print(
+        f"UNITE training-envelope={json.loads(envelope_path.read_text(encoding='utf-8'))['envelope_version']} "
+        f"sha256={envelope_sha}",
+        flush=True,
+    )
+
     env_cfg = EnvConfig(
         num_envs=args.num_envs,
         seed=args.seed,
@@ -233,6 +250,15 @@ def main():
                 "env": asdict(env_cfg),
                 "ppo": asdict(ppo_cfg),
                 "level": level.name,
+                "unite": {
+                    "creature": unite_contract["creature"],
+                    "contract_version": unite_contract["contract_version"],
+                    "interface_sha256": unite_interface_sha,
+                    "morphology_sha256": unite_hashes["morphology_sha256"],
+                    "physics_sha256": unite_hashes["physics_sha256"],
+                    "training_envelope_version": json.loads(envelope_path.read_text(encoding="utf-8"))["envelope_version"],
+                    "training_envelope_sha256": envelope_sha,
+                },
                 "control_dt": env.control_dt,
                 "max_steps": env.max_steps,
             },

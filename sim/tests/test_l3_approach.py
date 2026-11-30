@@ -56,9 +56,9 @@ def test_approach_curriculum_widens_with_success_and_uses_full_range_in_eval():
     level.attach(ApproachEnv())
     level.train_steps = 0.0
 
-    assert level._max_spawn_distance().item() == 1.5
+    assert torch.isclose(level._max_spawn_distance(), torch.tensor(1.2))
     level.success_ema.fill_(0.35)
-    assert level._max_spawn_distance().item() == 3.25
+    assert torch.isclose(level._max_spawn_distance(), torch.tensor(3.1))
     level.success_ema.fill_(0.6)
     assert level._max_spawn_distance().item() == 5.0
 
@@ -68,7 +68,7 @@ def test_approach_curriculum_widens_with_success_and_uses_full_range_in_eval():
 
     level.train_steps = 0.0
     level.success_ema.fill_(0.165)
-    assert torch.isclose(level._max_spawn_distance(), torch.tensor(1.955))
+    assert torch.isclose(level._max_spawn_distance(), torch.tensor(1.694))
 
 
 def test_approach_curriculum_ema_tracks_completed_episodes():
