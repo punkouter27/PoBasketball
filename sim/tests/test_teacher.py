@@ -1,12 +1,19 @@
 import sys
 
 import pytest
-import torch
-from torch import nn
 
-from streetball import obs as obs_spec
-from streetball.teacher import CompositeTeacher, RolloutStats, TeacherConfig, open_walk_inputs, teacher_is_cloneable
-from tools import bc_train
+torch = pytest.importorskip("torch", reason="PyTorch not installed (run in sim/.venv)")
+nn = torch.nn
+
+from streetball import obs as obs_spec  # noqa: E402 (after importorskip)
+from streetball.teacher import (  # noqa: E402
+    CompositeTeacher,
+    RolloutStats,
+    TeacherConfig,
+    open_walk_inputs,
+    teacher_is_cloneable,
+)
+from tools import bc_train  # noqa: E402
 
 
 class ConstantActor(nn.Module):

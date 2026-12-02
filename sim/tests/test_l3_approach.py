@@ -1,7 +1,9 @@
-import torch
+import pytest
 
-from streetball import obs as obs_spec
-from streetball.levels import make
+torch = pytest.importorskip("torch", reason="PyTorch not installed (run in sim/.venv)")
+
+from streetball import obs as obs_spec  # noqa: E402 (after importorskip)
+from streetball.levels import make  # noqa: E402
 
 
 class ApproachEnv:
