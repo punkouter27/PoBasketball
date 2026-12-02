@@ -57,7 +57,7 @@ Scope: RL-trained humanoids and animals with realistic motion on Earth, deployed
 
 ---
 
-### Project notes (PoBasketball / Streetball Humanoid Gym)
+### Project notes (PoBasketballUnreal / Streetball Humanoid Gym)
 
 - Engine: Unreal 5.8.4 with the `MuJoCoRuntime` plugin (libmujoco 4.0.0). Training: MuJoCo Warp in `sim/`.
 - `/docs` holds the step documents (`01_…`, `02_…`, `03_…`), `phase_reports/`, and daily logs under `docs/<YYYYMMDD>/`.
@@ -69,7 +69,7 @@ Scope: RL-trained humanoids and animals with realistic motion on Earth, deployed
   block) is still what the trainer, the UE plugin and the web twin speak. A portable brain — any creature,
   any app — is played with `python -m streetball.role_agent --policy <run dir>` from `sim/`; a brain trained
   for another body is accepted with `foreign=True` and labelled, never silently called correct.
-- Headless Unreal: always go through `unreal/StreetballGym/Scripts/run_headless.ps1`; never pass string CVars through `-ExecCmds`; never use `-nullrhi`.
+- Headless Unreal: always go through `unreal/PoBasketballUnreal/Scripts/run_headless.ps1`; never pass string CVars through `-ExecCmds`; never use `-nullrhi`.
 - Content layout (moved through the editor on 2026-11-22, redirectors fixed up and deleted): everything cooked lives in
   `/Game/Project/` = `Content/Project/`:
   `Agents/` (Grandma, UE Mannequins), `Core/` (Audio, VFX, Cinematics: MRQ broadcast render assets), `DataAssets/` (DA_RewardConfig, DA_ShowcaseConfig,
@@ -89,7 +89,7 @@ Scope: RL-trained humanoids and animals with realistic motion on Earth, deployed
 | Deviation | Why | Commit sha / date | How to undo |
 |---|---|---|---|
 | Headless Unreal never uses `-nullrhi`; automation runs through `Scripts/run_headless.ps1` with the RHI | owner rule, kept over the audit's `-nullrhi` suggestion | — | — |
-| The Unreal game draws `PoBasketball` top-left and `vYYMMDD` bottom-right in its own window; the web page shows them once outside the canvas | a desktop game has no page (UU_AGENT build-stamp rule) | `51df776` 2026-11-22 | — |
+| The Unreal game draws `PoBasketballUnreal` top-left and `vYYMMDD` bottom-right in its own window; the web page shows them once outside the canvas | a desktop game has no page (UU_AGENT build-stamp rule) | `51df776` 2026-11-22 | — |
 | `Content/Art/{Raw,Exports}` and `Content/Art/env_slots.json` stay outside `/Game/Project` | source files and the PCG swap table, not cooked assets | `c630dfa` 2026-11-22 | — |
 | `Content/Project/RL_Policies` holds plain files (MJCF, specs, git-ignored ONNX); no `UI/` folder | the runtime loads policies from disk via NNE; the HUD is C++ | `c630dfa` 2026-11-22 | — |
 | `shared/mannequin_bones.json` keeps its old `/Game/Characters/Mannequins` provenance path; dated `docs/<date>` logs keep old paths | frozen Phase A2 dump, not used for lookups; history | `c630dfa` 2026-11-22 | — |
@@ -97,7 +97,7 @@ Scope: RL-trained humanoids and animals with realistic motion on Earth, deployed
 | Unreal is built and tested locally only; CI runs the Python checks and the web viewer | no Unreal Engine on GitHub runners | — | — |
 | No gaze; no BC/AMP training (mocap set not on this machine); shipped policies not retrained | neck joint = frozen-contract change + retraining; owner decision | — | owner decision |
 
-**Hosting:** Azure Static Web App `pobasketball`, Free tier. Never run test suites against the live site; live checks =
+**Hosting:** Azure Static Web App `pobasketballunreal`, Free tier. Never run test suites against the live site; live checks =
 at most 6 page loads + /diag + X-Commit.
 
 ### CI/CD and Azure
@@ -105,11 +105,11 @@ at most 6 page loads + /diag + X-Commit.
 - One workflow, `.github/workflows/deploy.yml`, on a GitHub-hosted runner. Every push and pull request: Python checks
   (`ruff check .`, `ruff format --check .`, `pytest` on CPU; GPU tests skip with a message), then `web/build.py` bakes
   `shared/golden/replay_*.json` into the three.js replay viewer and `web/dist/`. Push to `master` only: deploy to the
-  Azure Static Web App `pobasketball` (resource group `PoBasketball`), then check that the live site serves this
+  Azure Static Web App `pobasketballunreal` (resource group `PoBasketballUnreal`), then check that the live site serves this
   commit (`X-Commit` header, stamped on every response by `web/build.py` via `staticwebapp.config.json`), the page
   version and `/diag` (which also shows the deployed commit).
 - The Unreal project is not built in CI (GitHub's runners have no Unreal Engine); build it locally and from a fresh clone
-  (its `MuJoCoRuntime` plugin and libmujoco 4.0.0 are vendored in `unreal/StreetballGym/Plugins/`).
+  (its `MuJoCoRuntime` plugin and libmujoco 4.0.0 are vendored in `unreal/PoBasketballUnreal/Plugins/`).
 - GPU tests (`sim/tests/test_env.py`, `test_determinism.py`) run locally in `sim/.venv`
   (`uv run python -m pytest tests -q`). `test_determinism` writes its report to a temp dir only; refresh
   `docs/phase_reports/A8_determinism.md` on purpose with `uv run python tools/a8_determinism_report.py`
@@ -235,13 +235,13 @@ python -m http.server -d web/dist 8000                # local check: http://loca
 Unreal (UE 5.8, close the editor first):
 
 ```
-& "C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" StreetballGymEditor Win64 Development `
-    "-Project=$PWD\unreal\StreetballGym\StreetballGym.uproject" -WaitMutex          # 0 warnings expected
-& unreal/StreetballGym/Scripts/run_headless.ps1 -TimeoutSec 1500 -LogFile $env:TEMP\sb_tests.log `
+& "C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" PoBasketballUnrealEditor Win64 Development `
+    "-Project=$PWD\unreal\PoBasketballUnreal\PoBasketballUnreal.uproject" -WaitMutex          # 0 warnings expected
+& unreal/PoBasketballUnreal/Scripts/run_headless.ps1 -TimeoutSec 1500 -LogFile $env:TEMP\sb_tests.log `
     -- "-ExecCmds=Automation RunTests Streetball; Quit"                                # 26 tests, exit code 0
 # 16:9 and 9:16 runtime check (overlay, benchmark, demo mode screenshots into <dir>, then quits):
 & "C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe" `
-    unreal/StreetballGym/StreetballGym.uproject -game -windowed -ResX=1600 -ResY=900 `
+    unreal/PoBasketballUnreal/PoBasketballUnreal.uproject -game -windowed -ResX=1600 -ResY=900 `
     -ShowcaseCapture=<dir> -ShowcaseTouch -ShowcaseBenchmark                           # and -ResX=450 -ResY=800
 ```
 

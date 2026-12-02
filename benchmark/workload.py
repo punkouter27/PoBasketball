@@ -1,4 +1,4 @@
-"""PoBasketball Workload: the real sim/streetball/train.py (own PPO on MuJoCo Warp), with the settings of the current
+"""PoBasketballUnreal Workload: the real sim/streetball/train.py (own PPO on MuJoCo Warp), with the settings of the current
 main training run - the stationary dribble resume planned in docs/20261121/log.md (15:00, "Next run"), which repeats
 the dribble_45b / dribble_time10d PPO settings: level l2a_time, 4096 envs, 24 steps per env, 45 s horizon.
 
@@ -79,7 +79,7 @@ def main() -> None:
         from dataclasses import asdict
 
         workload = dict(
-            repo="PoBasketball",
+            repo="PoBasketballUnreal",
             trainer="streetball PPO (own) on mujoco_warp " + str(version("mujoco-warp")),
             script="sim/streetball/train.py",
             args=" ".join(ARGS),
@@ -125,7 +125,9 @@ def main() -> None:
         raise RuntimeError("training ended before the measured window was complete")
     except BaseException as e:  # noqa: BLE001 - every failure becomes a failed row, never a silent miss
         if meter is None:
-            meter = core.Meter({"repo": "PoBasketball", "args": " ".join(ARGS)}, {"python": sys.version.split()[0]})
+            meter = core.Meter(
+                {"repo": "PoBasketballUnreal", "args": " ".join(ARGS)}, {"python": sys.version.split()[0]}
+            )
             meter.on_exit.append(lambda: remove_run_dir(run_dir))
         meter.finish(ok=False, error=core.fail_text(e))
 

@@ -8,16 +8,16 @@ sim/**/__pycache__/
 .pytest_cache/
 
 # Unreal
-unreal/StreetballGym/Binaries/
-unreal/StreetballGym/Intermediate/
-unreal/StreetballGym/Saved/
-unreal/StreetballGym/DerivedDataCache/
-unreal/StreetballGym/.vs/
-unreal/StreetballGym/*.sln
-unreal/StreetballGym/Plugins/*/Binaries/
-unreal/StreetballGym/Plugins/*/Intermediate/
+unreal/PoBasketballUnreal/Binaries/
+unreal/PoBasketballUnreal/Intermediate/
+unreal/PoBasketballUnreal/Saved/
+unreal/PoBasketballUnreal/DerivedDataCache/
+unreal/PoBasketballUnreal/.vs/
+unreal/PoBasketballUnreal/*.sln
+unreal/PoBasketballUnreal/Plugins/*/Binaries/
+unreal/PoBasketballUnreal/Plugins/*/Intermediate/
 # runtime copies of policies/specs are synced from shared/ by sim/tools/sync_policies_to_unreal.py
-unreal/StreetballGym/Content/Project/RL_Policies/policies/
+unreal/PoBasketballUnreal/Content/Project/RL_Policies/policies/
 
 # Local scratch
 SCREENSHOTS/*.png
@@ -32,18 +32,18 @@ web/dist/
 *.log
 *.err
 tensorboard.*
-unreal/StreetballGym/*.slnx
+unreal/PoBasketballUnreal/*.slnx
 .venv*/
 
 # Quixel Megascans from Fab (Standard License: no redistribution of the files themselves; this repo is public).
-# Downloads are imported locally by unreal/StreetballGym/Scripts/import_megascans.py from Content/Art/megascans.json;
+# Downloads are imported locally by unreal/PoBasketballUnreal/Scripts/import_megascans.py from Content/Art/megascans.json;
 # without them the game keeps its procedural materials.
-unreal/StreetballGym/Content/Art/Raw/Megascans/
-unreal/StreetballGym/Content/Project/Environments/Megascans/
+unreal/PoBasketballUnreal/Content/Art/Raw/Megascans/
+unreal/PoBasketballUnreal/Content/Project/Environments/Megascans/
 # MetaHuman Grandma (local only, like the Megascans: public repo; owner decision 2026-11-24)
-unreal/StreetballGym/Content/Project/Agents/GrandmaMH/
-unreal/StreetballGym/Content/Art/Raw/GrandmaMH/
-unreal/StreetballGym/Content/Art/Exports/GrandmaMH/
-unreal/StreetballGym/Content/Project/Agents/GrandmaCCMH/
-unreal/StreetballGym/Content/Art/Raw/GrandmaCCMH/
-unreal/StreetballGym/Content/Art/Exports/GrandmaCCMH/
+unreal/PoBasketballUnreal/Content/Project/Agents/GrandmaMH/
+unreal/PoBasketballUnreal/Content/Art/Raw/GrandmaMH/
+unreal/PoBasketballUnreal/Content/Art/Exports/GrandmaMH/
+unreal/PoBasketballUnreal/Content/Project/Agents/GrandmaCCMH/
+unreal/PoBasketballUnreal/Content/Art/Raw/GrandmaCCMH/
+unreal/PoBasketballUnreal/Content/Art/Exports/GrandmaCCMH/

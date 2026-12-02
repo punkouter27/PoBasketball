@@ -11,7 +11,7 @@ The first `uv run` downloads numpy, scipy and matplotlib from PyPI.
 | `sapi_tts.ps1` | Batch Windows SAPI (System.Speech) synthesizer that `bake.py` calls |
 | `curves_preview.png` | Curves for 2 lines (lips on the left, expression and blinks on the right) |
 
-Output: `unreal/StreetballGym/Content/Art/Exports/Voice/<id>.wav` (48 kHz mono s16, about -16 LUFS) and `voice_bank.json`.
+Output: `unreal/PoBasketballUnreal/Content/Art/Exports/Voice/<id>.wav` (48 kHz mono s16, about -16 LUFS) and `voice_bank.json`.
 
 ## Re-bake
 

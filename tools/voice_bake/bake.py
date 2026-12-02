@@ -11,7 +11,7 @@ Pipeline per line (all offline, no GPU, no network at runtime):
   3. Face curves at 30 Hz for Character Creator morph targets, either from the built-in
      audio-driven lip-sync or from NVIDIA Audio2Face-3D ARKit tracks (--a2f-csv <dir>),
      plus a mood expression layer and natural blinks.
-  4. Writes <id>.wav + voice_bank.json into unreal/StreetballGym/Content/Art/Exports/Voice/.
+  4. Writes <id>.wav + voice_bank.json into unreal/PoBasketballUnreal/Content/Art/Exports/Voice/.
 
 Run:  uv run tools/voice_bake/bake.py [--only make_01,miss_02] [--a2f-csv DIR] [--voice NAME]
 """
@@ -36,7 +36,7 @@ from scipy.signal import butter, resample_poly, sosfiltfilt
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-DEFAULT_OUT = REPO / "unreal" / "StreetballGym" / "Content" / "Art" / "Exports" / "Voice"
+DEFAULT_OUT = REPO / "unreal" / "PoBasketballUnreal" / "Content" / "Art" / "Exports" / "Voice"
 
 SR = 48000
 FPS = 30

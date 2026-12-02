@@ -22,7 +22,7 @@ ROOT = HERE.parent
 # Repo-specific: the Python that can import the trainer, and the Workload script it runs.
 PYTHON = ROOT / "sim" / ".venv" / "Scripts" / "python.exe"
 WORKLOAD = HERE / "workload.py"
-TITLE = "PoBasketball"
+TITLE = "PoBasketballUnreal"
 
 state = {"proc": None, "line": "idle", "log": []}
 lock = threading.Lock()

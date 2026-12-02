@@ -22,8 +22,8 @@ import torch
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from streetball import obs as obs_spec
-from streetball.ppo import Actor
+from streetball import obs as obs_spec  # noqa: E402 (after sys.path insert)
+from streetball.ppo import Actor  # noqa: E402 (after sys.path insert)
 
 SUBSTEPS = 10
 RELOAD_SECONDS = 2.0
@@ -104,9 +104,7 @@ def main() -> None:
             min(distance, 10.0),
         ]
         task[3] = (
-            float(np.clip(0.2 + 0.35 * max(distance - 0.5, 0.0), 0.2, 1.3))
-            if level == "l3_approach"
-            else speed_command
+            float(np.clip(0.2 + 0.35 * max(distance - 0.5, 0.0), 0.2, 1.3)) if level == "l3_approach" else speed_command
         )
         return task
 

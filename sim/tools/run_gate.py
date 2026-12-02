@@ -23,7 +23,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 SHARED = REPO / "shared"
-UE = REPO / "unreal" / "StreetballGym"
+UE = REPO / "unreal" / "PoBasketballUnreal"
 REPORTS = REPO / "docs" / "phase_reports"
 
 

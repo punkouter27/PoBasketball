@@ -17,7 +17,9 @@ CONTRACT = role_obs.CONTRACT_PATH
 GOLDEN = role_obs.GOLDEN_PATH
 TOLERANCE = 1e-5
 
-pytestmark = pytest.mark.skipif(not role_obs.available(), reason="PoPunkouterSoftware/docs/unite is not present in this checkout")
+pytestmark = pytest.mark.skipif(
+    not role_obs.available(), reason="PoPunkouterSoftware/docs/unite is not present in this checkout"
+)
 
 
 @pytest.fixture(scope="module")

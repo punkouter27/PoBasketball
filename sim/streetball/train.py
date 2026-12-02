@@ -24,11 +24,10 @@ from dataclasses import asdict
 import torch
 from torch.utils.tensorboard import SummaryWriter
 
-from streetball import mirror
+from streetball import mirror, role_obs
 from streetball.env_base import EnvConfig, RandomizationConfig, StreetballEnv
 from streetball.levels import make
 from streetball.ppo import PPO, PPOConfig
-from streetball import role_obs
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RUNS = ROOT / "runs"
@@ -256,7 +255,9 @@ def main():
                     "interface_sha256": unite_interface_sha,
                     "morphology_sha256": unite_hashes["morphology_sha256"],
                     "physics_sha256": unite_hashes["physics_sha256"],
-                    "training_envelope_version": json.loads(envelope_path.read_text(encoding="utf-8"))["envelope_version"],
+                    "training_envelope_version": json.loads(envelope_path.read_text(encoding="utf-8"))[
+                        "envelope_version"
+                    ],
                     "training_envelope_sha256": envelope_sha,
                 },
                 "control_dt": env.control_dt,

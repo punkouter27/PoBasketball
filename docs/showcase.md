@@ -1,6 +1,6 @@
 # Diagnostics overlay, idle demo mode and editor-exposed reward config
 
-Po Game Standard C9 / C10 / C12 / C13. Code: `unreal/StreetballGym/Source/StreetballGym/StreetballShowcase.*` and `StreetballRewardConfig.*` (this repo's own copy).
+Po Game Standard C9 / C10 / C12 / C13. Code: `unreal/PoBasketballUnreal/Source/PoBasketballUnreal/StreetballShowcase.*` and `StreetballRewardConfig.*` (this repo's own copy).
 
 ## Diagnostics overlay (Tab)
 `Tab` (or the 44 px "i" button top-right on touch devices; `-ShowcaseTouch` shows it on desktop) toggles an opaque

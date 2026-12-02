@@ -1,5 +1,5 @@
 {
-  "_doc": "Reward penalty weights and curriculum gates for sim/streetball (read by sim/streetball/reward_config.py). Mirrored by the Unreal DataAsset UStreetballRewardConfig (unreal/StreetballGym/Source/StreetballGym/StreetballRewardConfig.h); keep both equal (sim/tests/test_reward_config.py). Weights are added to the reward as weight * term, so penalties are negative. foot_slip was added on 2026-11-20 and power_abs, com_offset, com_vel_z_sq, ang_vel_xy_sq, short_swing on 2026-11-24 (weight 0 = off): the shipped policies in shared/policies were trained before them and were NOT retrained.",
+  "_doc": "Reward penalty weights and curriculum gates for sim/streetball (read by sim/streetball/reward_config.py). Mirrored by the Unreal DataAsset UStreetballRewardConfig (unreal/PoBasketballUnreal/Source/PoBasketballUnreal/StreetballRewardConfig.h); keep both equal (sim/tests/test_reward_config.py). Weights are added to the reward as weight * term, so penalties are negative. foot_slip was added on 2026-11-20 and power_abs, com_offset, com_vel_z_sq, ang_vel_xy_sq, short_swing on 2026-11-24 (weight 0 = off): the shipped policies in shared/policies were trained before them and were NOT retrained.",
   "penalties": {
     "torque_sq": -1e-05,
     "joint_ang_vel_sq": -0.001,

@@ -24,7 +24,7 @@ import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SHARED = ROOT.parent / "shared"
-DST = ROOT.parent / "unreal" / "StreetballGym" / "Content" / "Project" / "RL_Policies"
+DST = ROOT.parent / "unreal" / "PoBasketballUnreal" / "Content" / "Project" / "RL_Policies"
 FAMILIES = ("balance", "locomotion", "dribble", "scramble", "shot")
 
 

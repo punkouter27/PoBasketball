@@ -10,7 +10,7 @@ Depends on: `01_requirements_contract.md`, `02_character_blueprint.md` (both app
 ## 0. Repository layout
 
 ```
-PoBasketball/
+PoBasketballUnreal/
 ├── docs/                      # steps 1–5 documents, verification reports
 ├── sim/                       # Python: MJCF, envs, training, export, tests
 │   ├── assets/
@@ -27,9 +27,9 @@ PoBasketball/
 │   ├── tests/                 # drop-bounce test, obs golden test, determinism test
 │   └── tools/                 # dump_mannequin_bones.py, tune_ball.py, replay_recorder.py
 ├── unreal/
-│   └── StreetballGym/         # UE 5.4+ project
+│   └── PoBasketballUnreal/         # UE 5.4+ project
 │       ├── Plugins/MuJoCoRuntime/   # thin C++ wrapper around libmujoco
-│       └── Source/StreetballGym/    # sim driver, bone mapper, policy runner, state machine, cameras, audio, HUD
+│       └── Source/PoBasketballUnreal/    # sim driver, bone mapper, policy runner, state machine, cameras, audio, HUD
 └── shared/
     ├── obs_spec.json          # generated from obs.py; consumed by C++ at build time
     └── golden/                # recorded sim states + expected obs/actions for cross-checks
@@ -60,7 +60,7 @@ Phase A exit: A3–A8 tests green, `scene.xml` frozen (hash recorded).
 
 | ID | Task | Output | Done when |
 |---|---|---|---|
-| B1 | Create UE 5.4+ C++ project, disable Chaos on all gameplay actors (project setting + per-actor), import Manny | `unreal/StreetballGym/` | Project builds; mannequin visible; no PhysX/Chaos bodies on character or ball |
+| B1 | Create UE 5.4+ C++ project, disable Chaos on all gameplay actors (project setting + per-actor), import Manny | `unreal/PoBasketballUnreal/` | Project builds; mannequin visible; no PhysX/Chaos bodies on character or ball |
 | B2 | `MuJoCoRuntime` plugin: third-party module wrapping `libmujoco.dll` (vendored, same version as Python); `UMuJoCoSim` object: load XML, `mj_step`, read `xpos/xquat/cvel/contact`, write `ctrl`, reset via `qpos/qvel` | `Plugins/MuJoCoRuntime/` | Loads `scene.xml` from A8, steps 500× per second on the game thread with < 1 ms per step |
 | B3 | Pre-load: all actors (character, ball, hoops, fence, floor) spawned at BeginPlay from the XML's body list; no runtime spawn/destroy anywhere | `AStreetballWorld` actor | Grep confirms no `SpawnActor` outside BeginPlay; profiler shows zero allocations in Tick after warm-up |
 | B4 | Fixed-step accumulator + render interpolation (blueprint B.5); physics decoupled from frame rate | `USimClock` | Dropping the frame rate to 10 FPS changes nothing in the sim trajectory (hash of qpos after 10 s identical at 10, 30, 60 FPS) |

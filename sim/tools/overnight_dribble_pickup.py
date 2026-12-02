@@ -79,16 +79,36 @@ class Hourly(threading.Thread):
             note(f"hourly {h:.1f} h: stage {self.stage}; latest {self.run_name}: {tail_metrics(self.run_name)}")
 
 
-def stage(hb: Hourly, label: str, level: str, gate: str, run: str, minutes: float, extra: str, ckpt_every: float) -> None:
+def stage(
+    hb: Hourly, label: str, level: str, gate: str, run: str, minutes: float, extra: str, ckpt_every: float
+) -> None:
     hb.stage, hb.run_name = label, run
     note(f"{label}: train {level} for {minutes:.0f} min, gate {gate}, run {run}; extra `{extra}`")
-    cmd = [PY, "tools/skill_run.py", "--level", level, "--gate", gate, "--run-name", run, "--train-min", str(minutes),
-           "--ckpt-every-steps", str(ckpt_every), "--report-name", run, "--extra", extra]
+    cmd = [
+        PY,
+        "tools/skill_run.py",
+        "--level",
+        level,
+        "--gate",
+        gate,
+        "--run-name",
+        run,
+        "--train-min",
+        str(minutes),
+        "--ckpt-every-steps",
+        str(ckpt_every),
+        "--report-name",
+        run,
+        "--extra",
+        extra,
+    ]
     rc = subprocess.call(cmd, cwd=ROOT)
     ck, row = best_ckpt(run)
     if row:
-        note(f"{label} done (rc {rc}): best {ck.name} success {row['success'] * 100:.1f} %, passed {row['passed']}, "
-             f"episode {row['episode_s']:.1f} s, fails {row['fail_reasons']}")
+        note(
+            f"{label} done (rc {rc}): best {ck.name} success {row['success'] * 100:.1f} %, passed {row['passed']}, "
+            f"episode {row['episode_s']:.1f} s, fails {row['fail_reasons']}"
+        )
     else:
         note(f"{label} done (rc {rc}): no evaluated checkpoint")
 
@@ -104,8 +124,16 @@ def main() -> None:
     hb.start()
 
     a = f"both_dribble_{TAG}"
-    stage(hb, "A both-hand dribble", "l2_both_time", "l2_both", a, m,
-          f"--init runs/production/dribble_anchor10.pt --init-actor-only {DRIBBLE} --sym-coef 0.1", args.ckpt_every)
+    stage(
+        hb,
+        "A both-hand dribble",
+        "l2_both_time",
+        "l2_both",
+        a,
+        m,
+        f"--init runs/production/dribble_anchor10.pt --init-actor-only {DRIBBLE} --sym-coef 0.1",
+        args.ckpt_every,
+    )
     a_best, _ = best_ckpt(a)
     if a_best is not None:
         # how each hand does on its own one-hand gate
@@ -115,21 +143,41 @@ def main() -> None:
             if res.exists():
                 r = json.loads(res.read_text(encoding="utf-8"))
                 note(f"A best on {g}: success {r['success_rate'] * 100:.1f} %, episode {r['mean_episode_s']:.1f} s")
-            subprocess.call(["git", "checkout", "--", f"docs/phase_reports/eval_{g}.json", f"docs/phase_reports/eval_{g}.md"],
-                            cwd=ROOT.parent)  # keep the committed gate reports; the numbers are in the notes
+            subprocess.call(
+                ["git", "checkout", "--", f"docs/phase_reports/eval_{g}.json", f"docs/phase_reports/eval_{g}.md"],
+                cwd=ROOT.parent,
+            )  # keep the committed gate reports; the numbers are in the notes
 
     b_init = a_best if a_best is not None else RUNS / "production" / "dribble_anchor10.pt"
     b = f"walk_dribble_{TAG}"
-    stage(hb, "B moving dribble", "l3a_walk_both", "l3a_walk_both", b, m,
-          f"--init {b_init} --init-actor-only {DRIBBLE} --sym-coef 0.1", args.ckpt_every)
+    stage(
+        hb,
+        "B moving dribble",
+        "l3a_walk_both",
+        "l3a_walk_both",
+        b,
+        m,
+        f"--init {b_init} --init-actor-only {DRIBBLE} --sym-coef 0.1",
+        args.ckpt_every,
+    )
 
     c = f"pickup_{TAG}"
-    stage(hb, "C two-hand pickup", "l3c_pickup", "l3c_pickup", c, m,
-          "--init runs/production/scramble.pt --init-actor-only --freeze-norm --init-std 0.3 --sym-coef 0.1", args.ckpt_every)
+    stage(
+        hb,
+        "C two-hand pickup",
+        "l3c_pickup",
+        "l3c_pickup",
+        c,
+        m,
+        "--init runs/production/scramble.pt --init-actor-only --freeze-norm --init-std 0.3 --sym-coef 0.1",
+        args.ckpt_every,
+    )
 
     for run in (a, b, c):
         if (RUNS / run / "log.csv").exists():
-            subprocess.call([PY, "tools/run_report.py", f"runs/{run}", "--out", str(DAY / f"report_{run}.html")], cwd=ROOT)
+            subprocess.call(
+                [PY, "tools/run_report.py", f"runs/{run}", "--out", str(DAY / f"report_{run}.html")], cwd=ROOT
+            )
     note("queue done; HTML reports: " + ", ".join(f"report_{r}.html" for r in (a, b, c)))
 
 

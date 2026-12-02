@@ -86,12 +86,12 @@ def host_xml(contract: dict, court: pathlib.Path) -> str:
     return f"""<mujoco model="court_with_{CREATURE}">
   <compiler angle="radian" autolimits="true"/>
   <include file="{court.as_posix()}"/>
-  <include file="{(CREATURE_DIR / 'creature.xml').as_posix()}"/>
-  <option timestep="{o['timestep']:g}" integrator="{INTEGRATORS[int(o['integrator'])]}" cone="{CONES[int(o['cone'])]}"
-    solver="{SOLVERS[int(o['solver'])]}" jacobian="{JACOBIANS[int(o['jacobian'])]}" iterations="{int(o['iterations'])}"
-    ls_iterations="{int(o['ls_iterations'])}" impratio="{o['impratio']:g}" tolerance="{o['tolerance']:g}"
-    gravity="{' '.join(f'{g:g}' for g in o['gravity'])}"/>
-  <keyframe><key name="home" qpos="{' '.join(f'{v:.6g}' for v in ball + key)}"/></keyframe>
+  <include file="{(CREATURE_DIR / "creature.xml").as_posix()}"/>
+  <option timestep="{o["timestep"]:g}" integrator="{INTEGRATORS[int(o["integrator"])]}" cone="{CONES[int(o["cone"])]}"
+    solver="{SOLVERS[int(o["solver"])]}" jacobian="{JACOBIANS[int(o["jacobian"])]}" iterations="{int(o["iterations"])}"
+    ls_iterations="{int(o["ls_iterations"])}" impratio="{o["impratio"]:g}" tolerance="{o["tolerance"]:g}"
+    gravity="{" ".join(f"{g:g}" for g in o["gravity"])}"/>
+  <keyframe><key name="home" qpos="{" ".join(f"{v:.6g}" for v in ball + key)}"/></keyframe>
 </mujoco>
 """
 
@@ -99,9 +99,15 @@ def host_xml(contract: dict, court: pathlib.Path) -> str:
 def assert_physics(m, contract):
     """R15: the contract's solver settings survived the include."""
     o = contract["physics"]["option"]
-    got = {"timestep": m.opt.timestep, "integrator": int(m.opt.integrator), "cone": int(m.opt.cone),
-           "solver": int(m.opt.solver), "iterations": int(m.opt.iterations),
-           "ls_iterations": int(m.opt.ls_iterations), "gravity": list(m.opt.gravity)}
+    got = {
+        "timestep": m.opt.timestep,
+        "integrator": int(m.opt.integrator),
+        "cone": int(m.opt.cone),
+        "solver": int(m.opt.solver),
+        "iterations": int(m.opt.iterations),
+        "ls_iterations": int(m.opt.ls_iterations),
+        "gravity": list(m.opt.gravity),
+    }
     for k, v in got.items():
         want = o[k]
         if (list(v) != list(want)) if isinstance(v, list) else abs(float(v) - float(want)) > 1e-12:
@@ -145,8 +151,9 @@ def run(policy: pathlib.Path, seconds: float) -> dict:
     qadr, vadr = joint_tables(m, names)
     fj = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "floating_base_joint")
     rq, rv = int(m.jnt_qposadr[fj]), int(m.jnt_dofadr[fj])
-    act_ids = np.array([mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_ACTUATOR, j["actuator"]) for j in
-                        c["morphology"]["joints"]])
+    act_ids = np.array(
+        [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_ACTUATOR, j["actuator"]) for j in c["morphology"]["joints"]]
+    )
     dec, dt = int(c["physics"]["decimation"]), float(c["physics"]["control_dt"])
     home_z = float(d.qpos[rq + 2])
     xy0 = d.qpos[rq : rq + 2].copy()
@@ -173,12 +180,13 @@ def run(policy: pathlib.Path, seconds: float) -> dict:
             falls += 1
         fallen = bool(down)
     return {
-        "app": "PoBasketball",
+        "app": "PoBasketballUnreal",
         "runtime": "streetball/role_obs.py (RoleObs, RoleActionMap, for_policy) + mujoco",
         "scene": "assets/court.xml (minus the two humanoid palm pairs) + UNITE unitree_r1_a5 creature",
-        "floor": {"friction": [float(x) for x in m.geom_friction[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM,
-                                                                                    "floor")]],
-                  "condim": int(m.geom_condim[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")])},
+        "floor": {
+            "friction": [float(x) for x in m.geom_friction[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")]],
+            "condim": int(m.geom_condim[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, "floor")]),
+        },
         "policy": str(policy),
         "policy_sha256": hashlib.sha256(policy.read_bytes()).hexdigest(),
         "trained_for": iface.trained_for,
@@ -206,13 +214,20 @@ def replay(policy: pathlib.Path, trace: pathlib.Path) -> dict:
         obs = iface.build(s, z["prev"][i], (0.0, 0.0, 0.0), float(z["t"][i])).copy()
         obs_err = max(obs_err, float(np.abs(obs - z["obs"][i]).max()))
         act_err = max(act_err, float(np.abs(nn.act(obs) - z["act"][i]).max()))
-    return {"replayed_steps": int(z["obs"].shape[0]), "max_obs_diff": obs_err, "max_action_diff": act_err,
-            "identical_to_1e-5": bool(obs_err < 1e-5 and act_err < 1e-5)}
+    return {
+        "replayed_steps": int(z["obs"].shape[0]),
+        "max_obs_diff": obs_err,
+        "max_action_diff": act_err,
+        "identical_to_1e-5": bool(obs_err < 1e-5 and act_err < 1e-5),
+    }
 
 
 def verify_portable(policy: pathlib.Path) -> dict:
-    r = subprocess.run([sys.executable, str(VERIFY), str(policy), "--creature", CREATURE, "--verify-sidecar",
-                        "--require-portable"], capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, str(VERIFY), str(policy), "--creature", CREATURE, "--verify-sidecar", "--require-portable"],
+        capture_output=True,
+        text=True,
+    )
     return {"exit": r.returncode, "output": (r.stdout + r.stderr).strip().splitlines()[-6:]}
 
 

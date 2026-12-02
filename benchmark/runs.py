@@ -36,7 +36,7 @@ RESULTS = ROOT / "sim" / "runs"
 OUT = RESULTS / "runs.html"
 BENCH = HERE / "history.json"
 META = "run_meta.json"
-TITLE = "PoBasketball"
+TITLE = "PoBasketballUnreal"
 SKIP = {"_benchmark"}  # the Benchmark's own throwaway run dir (benchmark/workload.py NAME)
 # What the trainer writes while it trains (eval_*.json etc. are written later by the gate tools; they are not training).
 TRAINING_FILES = ("log.csv", "done.json", "model.pt", "best.pt", "ckpt_*.pt", "events.out.tfevents.*")

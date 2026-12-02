@@ -6,8 +6,8 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "shared/reward_config.json"
-HEADER = ROOT / "unreal/StreetballGym/Source/StreetballGym/StreetballRewardConfig.h"
-SOURCE = ROOT / "unreal/StreetballGym/Source/StreetballGym/StreetballRewardConfig.cpp"
+HEADER = ROOT / "unreal/PoBasketballUnreal/Source/PoBasketballUnreal/StreetballRewardConfig.h"
+SOURCE = ROOT / "unreal/PoBasketballUnreal/Source/PoBasketballUnreal/StreetballRewardConfig.cpp"
 
 FIELDS = {
     "torque_sq": "TorqueSqWeight",

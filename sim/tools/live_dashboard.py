@@ -123,7 +123,7 @@ svg {{ display:block; width:100%; height:auto }} .grid {{ stroke:var(--border); 
 .series {{ fill:none; stroke:var(--blue); stroke-width:2; stroke-linejoin:round }} .card p {{ color:var(--muted); font-size:13px }}
 .explain {{ margin-top:16px }} .explain p+p {{ margin-top:8px }} .foot {{ margin-top:15px; color:var(--muted); font-size:12px }}
 </style></head><body><main>
-<header><div class="eyebrow">PoBasketball · live training</div><h1>{name}</h1>
+<header><div class="eyebrow">PoBasketballUnreal · live training</div><h1>{name}</h1>
 <p class="meta">Level {level} · last training data {last_updated} · page refreshes every 10 minutes</p></header>
 <section class="status {status_class}"><strong>{status}</strong><span class="hint">{status_detail}</span></section>
 <section class="tiles" aria-label="Training summary">

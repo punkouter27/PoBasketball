@@ -83,7 +83,9 @@ def available() -> bool:
 
 def load_contract() -> dict:
     if not available():
-        raise ContractMismatch(f"no contract at {CONTRACT_PATH}; the role interface needs PoPunkouterSoftware/docs/unite")
+        raise ContractMismatch(
+            f"no contract at {CONTRACT_PATH}; the role interface needs PoPunkouterSoftware/docs/unite"
+        )
     return json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
 
 
