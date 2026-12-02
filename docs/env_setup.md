@@ -27,8 +27,8 @@ Pinned packages (see `sim/uv.lock` for the full tree):
 
 | Package | Version | Note |
 |---|---|---|
-| mujoco | 4.0.0 | Same major.minor must be vendored as `mujoco.dll` into the UE plugin |
-| mujoco-warp | 4.0.0 | GPU simulator |
+| mujoco | 4.1.0 | Same major.minor must be vendored as `mujoco.dll` into the UE plugin |
+| mujoco-warp | 4.1.0 | GPU simulator |
 | warp-lang | 1.19.0 | Detected `cuda:0` with sm_120 |
 | torch | 2.14.1+cu130 | From `https://download.pytorch.org/whl/cu130` (explicit index in `pyproject.toml`) |
 | onnx / onnxruntime | 1.23.2 / 1.31.1 | Export + CPU parity check |

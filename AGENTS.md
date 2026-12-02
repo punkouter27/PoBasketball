@@ -59,7 +59,7 @@ Scope: RL-trained humanoids and animals with realistic motion on Earth, deployed
 
 ### Project notes (PoBasketballUnreal / Streetball Humanoid Gym)
 
-- Engine: Unreal 5.8.4 with the `MuJoCoRuntime` plugin (libmujoco 4.0.0). Training: MuJoCo Warp in `sim/`.
+- Engine: Unreal 5.8.4 with the `MuJoCoRuntime` plugin (libmujoco 4.1.0). Training: MuJoCo Warp in `sim/`.
 - `/docs` holds the step documents (`01_…`, `02_…`, `03_…`), `phase_reports/`, and daily logs under `docs/<YYYYMMDD>/`.
 - Shared contracts (`shared/obs_spec.json`, `shared/humanoid_spec.json`, assets in `sim/assets/`) are frozen; a change bumps the hashes in `docs/phase_reports/PhaseA_summary.md` and re-runs A5/A6/A8.
 - **Cross-app agent interface (UNITE).** `sim/streetball/role_obs.py` builds the portable **131-float /
@@ -109,7 +109,7 @@ at most 6 page loads + /diag + X-Commit.
   commit (`X-Commit` header, stamped on every response by `web/build.py` via `staticwebapp.config.json`), the page
   version and `/diag` (which also shows the deployed commit).
 - The Unreal project is not built in CI (GitHub's runners have no Unreal Engine); build it locally and from a fresh clone
-  (its `MuJoCoRuntime` plugin and libmujoco 4.0.0 are vendored in `unreal/PoBasketballUnreal/Plugins/`).
+  (its `MuJoCoRuntime` plugin and libmujoco 4.1.0 are vendored in `unreal/PoBasketballUnreal/Plugins/`).
 - GPU tests (`sim/tests/test_env.py`, `test_determinism.py`) run locally in `sim/.venv`
   (`uv run python -m pytest tests -q`). `test_determinism` writes its report to a temp dir only; refresh
   `docs/phase_reports/A8_determinism.md` on purpose with `uv run python tools/a8_determinism_report.py`

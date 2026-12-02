@@ -3,8 +3,8 @@ name = "streetball"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "mujoco>=3.3",
-    "mujoco-warp>=4.0.0",
+    "mujoco==4.1.0",
+    "mujoco-warp==4.1.0",
     "numpy>=2.5.4",
     "onnx>=1.23.2",
     "onnxruntime>=1.31.1",
@@ -13,7 +13,7 @@ dependencies = [
     "tensorboard>=2.21.0",
     "torch==2.14.1",
     "tqdm>=4.70.1",
-    "warp-lang>=1.8",
+    "warp-lang==1.19.0",
 ]
 
 [tool.uv.sources]

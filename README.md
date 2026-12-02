@@ -3,7 +3,7 @@
 Streetball humanoid gym: a MuJoCo-driven humanoid trained with RL plays streetball in Unreal Engine 5.8.
 
 - Live replay viewer: https://victorious-plant-0880e2a0f.4.azurestaticapps.net (status: `/diag`)
-- `unreal/PoBasketballUnreal/` — the game (UE 5.8 + vendored `Plugins/MuJoCoRuntime`, libmujoco 4.0.0, NNE/ONNX inference)
+- `unreal/PoBasketballUnreal/` — the game (UE 5.8 + vendored `Plugins/MuJoCoRuntime`, libmujoco 4.1.0, NNE/ONNX inference)
 - `sim/` — MuJoCo Warp training, evaluation, ONNX export (`uv run python -m streetball.train --level <name>`)
 - `shared/` — frozen sim/engine contracts, exported policies, golden replays, `reward_config.json`
 - `web/` — static three.js viewer of the golden replays + `/diag` (built by `web/build.py`)

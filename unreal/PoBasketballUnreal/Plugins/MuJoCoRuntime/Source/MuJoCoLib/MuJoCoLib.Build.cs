@@ -1,7 +1,7 @@
 using System.IO;
 using UnrealBuildTool;
 
-// Third-party wrapper for the vendored libmujoco 4.0.0 (ThirdParty/mujoco).
+// Third-party wrapper for the vendored libmujoco 4.1.0 (ThirdParty/mujoco).
 public class MuJoCoLib : ModuleRules
 {
 	public MuJoCoLib(ReadOnlyTargetRules Target) : base(Target)
