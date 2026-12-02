@@ -183,7 +183,7 @@ namespace
 		FString Out;
 		if (Start == INDEX_NONE)
 		{
-			if (Existing.IsEmpty()) Existing = TEXT("# Step 4 verification gate - Unreal side\n\nWritten by the Streetball.Gate.* automation tests (libmujoco 4.0.0 in UE 5.8.4).\n\n");
+			if (Existing.IsEmpty()) Existing = TEXT("# Step 4 verification gate - Unreal side\n\nWritten by the Streetball.Gate.* automation tests (libmujoco 4.1.0 in UE 5.8.4).\n\n");
 			Out = Existing + Header + TEXT("\n\n") + Body + TEXT("\n\n");
 		}
 		else

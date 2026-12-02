@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "0.1",
 	"FriendlyName": "MuJoCo Runtime",
-	"Description": "Thin wrapper around libmujoco 4.0.0. The game engine physics is bypassed; this plugin owns all simulation.",
+	"Description": "Thin wrapper around libmujoco 4.1.0. The game engine physics is bypassed; this plugin owns all simulation.",
 	"Category": "Physics",
 	"CreatedBy": "Streetball Gym",
 	"CanContainContent": false,

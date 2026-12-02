@@ -9,7 +9,7 @@ kinematics on every recorded qpos, and writes
                             replays also the recorded policy input (obs) and output (action) of every control step
   dist/policies/<p>.onnx    the policy that recorded each replay (shared/policies): the page runs it in the browser
                             (onnxruntime-web) on the recorded obs and compares with the recorded action
-Needs only `mujoco` and `numpy` (CI installs mujoco==4.0.0, the version in sim/uv.lock).
+Needs only `mujoco` and `numpy` (CI installs mujoco==4.1.0, the version in sim/uv.lock).
 """
 
 from __future__ import annotations
