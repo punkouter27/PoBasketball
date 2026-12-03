@@ -47,3 +47,12 @@ unreal/PoBasketballUnreal/Content/Art/Exports/GrandmaMH/
 unreal/PoBasketballUnreal/Content/Project/Agents/GrandmaCCMH/
 unreal/PoBasketballUnreal/Content/Art/Raw/GrandmaCCMH/
 unreal/PoBasketballUnreal/Content/Art/Exports/GrandmaCCMH/
+
+# StreetballGym: Unreal build output and editor caches are never committed (owner, 2026-12-02)
+unreal/StreetballGym/Binaries/
+unreal/StreetballGym/Intermediate/
+unreal/StreetballGym/Saved/
+unreal/StreetballGym/DerivedDataCache/
+unreal/StreetballGym/Plugins/*/Binaries/
+unreal/StreetballGym/Plugins/*/Intermediate/
+unreal/StreetballGym/*.slnx
