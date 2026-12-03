@@ -85,7 +85,9 @@ def test_masked_roles_are_zero(iface):
         i = iface.roles.index(role)
         for slot in ("joint_pos_rel", "joint_vel", "prev_action"):
             assert iface.obs.slice_of(obs, slot)[i] == 0.0
-    assert abs(float(iface.obs.slice_of(obs, "morphology_onehot").sum()) - 1.0) < 1e-6
+    scale = iface.obs.slots["morphology_desc"][2]
+    want = np.asarray(iface.contract["roles"]["morphology_desc"]) * scale
+    assert np.allclose(iface.obs.slice_of(obs, "morphology_desc"), want, atol=1e-6)
 
 
 def test_upright_gravity(iface):

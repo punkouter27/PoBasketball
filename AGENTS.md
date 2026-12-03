@@ -59,7 +59,7 @@ Scope: RL-trained humanoids and animals with realistic motion on Earth, deployed
 
 ### Project notes (PoBasketballUnreal / Streetball Humanoid Gym)
 
-- Engine: Unreal 5.8.4 with the `MuJoCoRuntime` plugin (libmujoco 4.1.0). Training: MuJoCo Warp in `sim/`.
+- Engine: Unreal 5.8.4 with the `MuJoCoRuntime` plugin (libmujoco 4.1.0; MuJoCo 4.1.0 everywhere since 2026-12-02, owner decision; brains trained on older versions are legacy and must be re-gated on 4.1.0 before they count). Training: MuJoCo Warp in `sim/`.
 - `/docs` holds the step documents (`01_…`, `02_…`, `03_…`), `phase_reports/`, and daily logs under `docs/<YYYYMMDD>/`.
 - Shared contracts (`shared/obs_spec.json`, `shared/humanoid_spec.json`, assets in `sim/assets/`) are frozen; a change bumps the hashes in `docs/phase_reports/PhaseA_summary.md` and re-runs A5/A6/A8.
 - **Cross-app agent interface (UNITE).** `sim/streetball/role_obs.py` builds the portable **131-float /

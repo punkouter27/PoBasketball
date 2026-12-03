@@ -42,7 +42,7 @@ ROLE_SLOTS = (
     "velocity_commands",
     "gait_phase",
     "role_mask",
-    "morphology_onehot",
+    "morphology_desc",  # UNITE v3: 8 continuous descriptors (contract roles.morphology_desc), replaced the v2 one-hot
 )
 CREATURE = "streetball_humanoid"
 DEFAULT_GAIT_PERIOD_S = 0.8
@@ -106,8 +106,7 @@ class RoleObs:
             s["name"]: (int(s["start"]), int(s["size"]), float(s["scale"])) for s in contract["observation"]["slots"]
         }
         self.n_obs = int(contract["observation"]["n_obs"])
-        self.onehot_size = int(contract["roles"].get("morphology_onehot_size", 8))
-        self.morphology_id = int(contract["roles"].get("morphology_id", 0))
+        self.morphology_desc = np.asarray(contract["roles"]["morphology_desc"], dtype=np.float64)
         self.joint_index: dict[str, int] = {n: i for i, n in enumerate(joint_names)}
 
         self.joint_of_role: dict[str, int] = {}
@@ -163,10 +162,6 @@ class RoleObs:
         else:
             gait = np.zeros(2)
 
-        onehot = np.zeros(self.onehot_size, dtype=np.float64)
-        if 0 <= self.morphology_id < self.onehot_size:
-            onehot[self.morphology_id] = 1.0
-
         blocks = {
             "joint_pos_rel": pos,
             "joint_vel": vel,
@@ -176,7 +171,7 @@ class RoleObs:
             "velocity_commands": cmd,
             "gait_phase": gait,
             "role_mask": self.mask,
-            "morphology_onehot": onehot,
+            "morphology_desc": self.morphology_desc,
         }
         for name, values in blocks.items():
             start, size, scale = self.slots[name]
