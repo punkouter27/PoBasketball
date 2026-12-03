@@ -48,11 +48,6 @@ unreal/PoBasketballUnreal/Content/Project/Agents/GrandmaCCMH/
 unreal/PoBasketballUnreal/Content/Art/Raw/GrandmaCCMH/
 unreal/PoBasketballUnreal/Content/Art/Exports/GrandmaCCMH/
 
-# StreetballGym: Unreal build output and editor caches are never committed (owner, 2026-12-02)
-unreal/StreetballGym/Binaries/
-unreal/StreetballGym/Intermediate/
-unreal/StreetballGym/Saved/
-unreal/StreetballGym/DerivedDataCache/
-unreal/StreetballGym/Plugins/*/Binaries/
-unreal/StreetballGym/Plugins/*/Intermediate/
-unreal/StreetballGym/*.slnx
+# StreetballGym is not a buildable project here (no .uproject, no Source): 1.1 GB of editor assets incl. MetaHuman
+# and two ~150 MB .uassets (over GitHub's 100 MB limit; this repo is public). Never commit it (owner, 2026-12-02).
+unreal/StreetballGym/
