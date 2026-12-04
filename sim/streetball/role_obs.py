@@ -44,7 +44,8 @@ ROLE_SLOTS = (
     "role_mask",
     "morphology_desc",  # UNITE v3: 8 continuous descriptors (contract roles.morphology_desc), replaced the v2 one-hot
 )
-CREATURE = "streetball_humanoid"
+CREATURE = "unitree_r1_a5"
+CONTRACT_MAJOR = 3
 DEFAULT_GAIT_PERIOD_S = 0.8
 MOVING_COMMAND_THRESHOLD = 0.1
 
@@ -287,6 +288,10 @@ def sidecar_problems(policy_path: str | pathlib.Path, contract: dict, *, foreign
         return [f"{path.name} has no sidecar ({sidecar.name}); R10 requires one beside every onnx"]
     sc = json.loads(sidecar.read_text(encoding="utf-8"))
     problems: list[str] = []
+    want_major = int(contract.get("contract_version", CONTRACT_MAJOR))
+    got_major = int(sc.get("contract_version") or 1)
+    if got_major != want_major:
+        problems.append(f"sidecar contract_version {got_major} != contract {want_major} (R46)")
     for key in ("interface_sha256", "morphology_sha256", "physics_sha256", "policy_sha256"):
         if not sc.get(key):
             problems.append(f"sidecar is missing {key}")

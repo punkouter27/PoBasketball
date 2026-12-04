@@ -1,8 +1,10 @@
 #include "StreetballGameMode.h"
 #include "StreetballWorld.h"
+#include "UniteR1Court.h"
 #include "PoBasketballUnreal.h"
 #include "EngineUtils.h"
 #include "GameFramework/SpectatorPawn.h"
+#include "Misc/CommandLine.h"
 
 AStreetballGameMode::AStreetballGameMode()
 {
@@ -13,6 +15,18 @@ AStreetballGameMode::AStreetballGameMode()
 void AStreetballGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+	if (FParse::Param(FCommandLine::Get(), TEXT("StreetballR1"))
+		|| FParse::Param(FCommandLine::Get(), TEXT("StreetballR1SelfTest")))
+	{
+		// UNITE v3.2 virtual Unitree R1 locomotion mode on the streetball court.
+		for (TActorIterator<AStreetballWorld> It(GetWorld()); It; ++It)
+		{
+			It->SetActorTickEnabled(false);
+		}
+		GetWorld()->SpawnActor<AUniteR1CourtWorld>(AUniteR1CourtWorld::StaticClass(), FTransform::Identity);
+		UE_LOG(LogStreetball, Log, TEXT("Spawned AUniteR1CourtWorld (-StreetballR1 mode)"));
+		return;
+	}
 	for (TActorIterator<AStreetballWorld> It(GetWorld()); It; ++It)
 	{
 		World = *It;

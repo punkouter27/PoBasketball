@@ -58,11 +58,31 @@ bool UPolicyRunner::LoadOnnx(const FString& Path, int32 InNumObs, int32 InNumAct
 		return false;
 	}
 	const TConstArrayView<UE::NNE::FTensorShape> OutShapes = Instance->GetOutputTensorShapes();
-	int32 OutVolume = 1;
-	if (OutShapes.Num() == 1) { for (uint32 d : OutShapes[0].GetData()) OutVolume *= (int32)d; }
-	if (OutVolume != NumAction)
+	bool bOutputShapeOk = false;
+	if (OutShapes.Num() == 1 && OutShapes[0].GetData().Num() > 0)
 	{
-		UE_LOG(LogStreetball, Error, TEXT("PolicyRunner: output volume %d != %d"), OutVolume, NumAction);
+		int32 OutVolume = 1;
+		for (uint32 d : OutShapes[0].GetData()) OutVolume *= (int32)d;
+		bOutputShapeOk = (OutVolume == NumAction);
+		if (!bOutputShapeOk)
+		{
+			UE_LOG(LogStreetball, Error, TEXT("PolicyRunner: output volume %d != %d"), OutVolume, NumAction);
+		}
+	}
+	else
+	{
+		// Dynamic-batch ONNX models (e.g. UNITE [-1, NAction]) report empty concrete OutShapes before RunSync;
+		// validate against the symbolic output tensor descriptor instead.
+		const TConstArrayView<int32> Sym = OutDescs[0].GetShape().GetData();
+		bOutputShapeOk = (Sym.Num() == 2 && (Sym[0] == 1 || Sym[0] == -1) && (Sym[1] == NumAction || Sym[1] == -1));
+		if (!bOutputShapeOk)
+		{
+			UE_LOG(LogStreetball, Error, TEXT("PolicyRunner: symbolic output shape rank=%d incompatible with [1,%d]"),
+				Sym.Num(), NumAction);
+		}
+	}
+	if (!bOutputShapeOk)
+	{
 		Instance.Reset();
 		return false;
 	}

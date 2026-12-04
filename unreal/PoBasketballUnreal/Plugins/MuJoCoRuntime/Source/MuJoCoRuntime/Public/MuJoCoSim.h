@@ -139,6 +139,8 @@ public:
 	// ---- misc --------------------------------------------------------------
 	/** Order-sensitive 64-bit hash of qpos (for the fixed-step determinism test). */
 	uint64 HashQPos() const;
+	/** Runtime MuJoCo version (mj_version(), e.g. 4001000 for 4.1.0; RULES.md R17). */
+	static int32 GetMuJoCoVersion();
 
 	mjModel* GetModel() const { return Model; }
 	mjData* GetData() const { return Data; }

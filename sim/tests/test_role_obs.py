@@ -47,7 +47,7 @@ def test_layout_is_the_contract(contract, iface):
     assert at == iface.n_obs
 
 
-@pytest.mark.skipif(not GOLDEN.is_file(), reason="no golden_role_obs.npz for streetball_humanoid")
+@pytest.mark.skipif(not GOLDEN.is_file(), reason="no golden_role_obs.npz for unitree_r1_a5")
 def test_reproduces_the_golden(contract, joint_names, iface):
     z = np.load(GOLDEN)
     assert str(z["interface_sha256_16"][0]) == contract["hashes"]["interface_sha256_16"]
@@ -74,14 +74,15 @@ def test_reproduces_the_golden(contract, joint_names, iface):
     assert worst <= TOLERANCE, f"max deviation {worst:.3g}"
 
 
-def test_masked_roles_are_zero(iface):
+def test_masked_roles_are_zero(iface, joint_names):
+    n = len(joint_names)
     state = role_obs.RoleState(
-        q=np.full(29, 0.4), dq=np.full(29, 1.0), imu_quat=np.array([1.0, 0, 0, 0]), gyro=np.zeros(3)
+        q=np.full(n, 0.4), dq=np.full(n, 1.0), imu_quat=np.array([1.0, 0, 0, 0]), gyro=np.zeros(3)
     )
     obs = iface.build(state, np.ones(28))
     mask = iface.obs.slice_of(obs, "role_mask")
     assert int(mask.sum()) == 26
-    for role in ("head_pitch", "head_yaw"):
+    for role in ("toe_l", "toe_r"):
         i = iface.roles.index(role)
         for slot in ("joint_pos_rel", "joint_vel", "prev_action"):
             assert iface.obs.slice_of(obs, slot)[i] == 0.0
@@ -90,14 +91,16 @@ def test_masked_roles_are_zero(iface):
     assert np.allclose(iface.obs.slice_of(obs, "morphology_desc"), want, atol=1e-6)
 
 
-def test_upright_gravity(iface):
-    state = role_obs.RoleState(q=np.zeros(29), dq=np.zeros(29), imu_quat=np.array([1.0, 0, 0, 0]), gyro=np.zeros(3))
+def test_upright_gravity(iface, joint_names):
+    n = len(joint_names)
+    state = role_obs.RoleState(q=np.zeros(n), dq=np.zeros(n), imu_quat=np.array([1.0, 0, 0, 0]), gyro=np.zeros(3))
     obs = iface.build(state, np.zeros(28))
     assert np.allclose(iface.obs.slice_of(obs, "projected_gravity"), [0, 0, -1], atol=1e-6)
 
 
-def test_gait_phase_only_when_commanded(iface):
-    state = role_obs.RoleState(q=np.zeros(29), dq=np.zeros(29), imu_quat=np.array([1.0, 0, 0, 0]), gyro=np.zeros(3))
+def test_gait_phase_only_when_commanded(iface, joint_names):
+    n = len(joint_names)
+    state = role_obs.RoleState(q=np.zeros(n), dq=np.zeros(n), imu_quat=np.array([1.0, 0, 0, 0]), gyro=np.zeros(3))
     still = iface.build(state, np.zeros(28), (0, 0, 0), t=0.3)
     assert np.array_equal(iface.obs.slice_of(still, "gait_phase"), np.zeros(2))
     moving = iface.build(state, np.zeros(28), (0.5, 0, 0), t=0.0)
@@ -107,7 +110,7 @@ def test_gait_phase_only_when_commanded(iface):
 def test_zero_action_holds_the_nominal_pose(iface):
     q = iface.targets(np.zeros(28))
     assert np.allclose(q, iface.action.q_default)
-    assert "lumbar_flex" in iface.action.unmapped_joints
+    assert len(iface.action.unmapped_joints) == 0
 
 
 def test_action_is_clipped_to_soft_limits(iface):
@@ -134,6 +137,7 @@ def _fake_policy(tmp_path, contract, *, corrupt=False, name="policy"):
     import hashlib
 
     sc = {
+        "contract_version": int(contract.get("contract_version", 3)),
         "policy_name": name,
         "creature": contract["creature"],
         "n_obs": 131,
@@ -158,11 +162,21 @@ def test_foreign_brain_is_loadable_but_flagged(tmp_path, contract, joint_names):
     """R13: another creature's brain is accepted through a matching interface and marked foreign."""
     nn = _fake_policy(tmp_path, contract, name="foreign")
     sc = json.loads(nn.path.with_suffix(".json").read_text(encoding="utf-8"))
-    sc["creature"] = "unitree_r1_a5"
+    sc["creature"] = "grandma"
     sc["morphology_sha256"] = "a" * 64
     nn.path.with_suffix(".json").write_text(json.dumps(sc), encoding="utf-8")
     iface = role_obs.for_policy(nn, joint_names, contract)
-    assert iface.foreign and iface.trained_for == "unitree_r1_a5"
+    assert iface.foreign and iface.trained_for == "grandma"
+
+
+def test_old_contract_version_is_refused(tmp_path, contract, joint_names):
+    """R46: a v1/v2 sidecar is refused by a v3 runtime."""
+    nn = _fake_policy(tmp_path, contract, name="old_v2")
+    sc = json.loads(nn.path.with_suffix(".json").read_text(encoding="utf-8"))
+    sc["contract_version"] = 2
+    nn.path.with_suffix(".json").write_text(json.dumps(sc), encoding="utf-8")
+    with pytest.raises(role_obs.ContractMismatch):
+        role_obs.for_policy(nn, joint_names, contract)
 
 
 def test_stale_sidecar_is_refused(tmp_path, contract, joint_names):

@@ -12,4 +12,12 @@ namespace Streetball
 	FString ObsSpecPath() { return FPaths::Combine(SimDir(), TEXT("obs_spec.json")); }
 	FString HumanoidSpecPath() { return FPaths::Combine(SimDir(), TEXT("humanoid_spec.json")); }
 	FString RepoSharedDir() { return FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../../shared"))); }
+	FString RepoRootDir() { return FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(), TEXT("../.."))); }
+	FString ContractsLockPath() { return FPaths::Combine(RepoRootDir(), TEXT("contracts.lock.json")); }
+	FString UniteR1CreatureDir()
+	{
+		return FPaths::ConvertRelativePathToFull(FPaths::Combine(
+			RepoRootDir(), TEXT("../PoPunkouterSoftware/docs/unite/creatures/unitree_r1_a5")));
+	}
+	FString UniteBrainDir() { return FPaths::Combine(SimDir(), TEXT("unite")); }
 }

@@ -296,3 +296,8 @@ uint64 UMuJoCoSim::HashQPos() const
 	for (int32 i = 0; i < N; ++i) { H ^= B[i]; H *= 1099511628211ull; }
 	return H;
 }
+
+int32 UMuJoCoSim::GetMuJoCoVersion()
+{
+	return mj_version();
+}
